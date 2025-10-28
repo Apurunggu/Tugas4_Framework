@@ -2,69 +2,40 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Author;
 use Illuminate\Http\Request;
+use App\Models\Author;
 
 class AuthorController extends Controller
 {
+    // READ ALL DATA
     public function index()
     {
         $authors = Author::all();
-        return response()->json($authors);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'List Data Author',
+            'data' => $authors
+        ], 200);
     }
 
-    public function show($id)
-    {
-        $author = Author::find($id);
-        if (!$author) {
-            return response()->json(['message' => 'Author not found'], 404);
-        }
-        return response()->json($author);
-    }
-
+    // CREATE DATA
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
+        $request->validate([
+            'name' => 'required|string|max:100',
             'bio' => 'nullable|string'
         ]);
 
-        $author = Author::create($validated);
+        $author = Author::create([
+            'name' => $request->name,
+            'bio' => $request->bio
+        ]);
 
         return response()->json([
-            'message' => 'Author created successfully',
+            'success' => true,
+            'message' => 'Author berhasil ditambahkan',
             'data' => $author
         ], 201);
-    }
-
-    public function update(Request $request, $id)
-    {
-        $author = Author::find($id);
-        if (!$author) {
-            return response()->json(['message' => 'Author not found'], 404);
-        }
-
-        $validated = $request->validate([
-            'name' => 'sometimes|required|string|max:255',
-            'bio' => 'nullable|string'
-        ]);
-
-        $author->update($validated);
-
-        return response()->json([
-            'message' => 'Author updated successfully',
-            'data' => $author
-        ]);
-    }
-
-    public function destroy($id)
-    {
-        $author = Author::find($id);
-        if (!$author) {
-            return response()->json(['message' => 'Author not found'], 404);
-        }
-
-        $author->delete();
-        return response()->json(['message' => 'Author deleted successfully']);
     }
 }
